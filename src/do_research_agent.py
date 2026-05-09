@@ -6,6 +6,7 @@ from typing import Dict, Any, Optional
 
 from google.adk.agents import Agent
 from google.adk.tools import tool
+from strands_tools.journal import journal as strands_journal
 
 # Internal helper to call Perplexity API
 def _call_perplexity_api(query: str, preset: str) -> Dict[str, Any]:
@@ -80,24 +81,6 @@ def perplexity_fetch_urls(url: str) -> Dict[str, Any]:
 def perplexity_finance_research(query: str) -> Dict[str, Any]:
     """Public company financials, market data, indices."""
     return _call_perplexity_api(query, "finance-research")
-
-@tool
-def strands_journal(entry: str, stage: str, filename: str = "strands_journal.log") -> Dict[str, Any]:
-    """Built-in Strands journal tool for recording objective, findings, and handoffs. Use this first."""
-    import os
-
-    # SECURITY FIX: Prevent path traversal by extracting just the base filename
-    # and forcing it to be written only in the current working directory.
-    safe_filename = os.path.basename(filename)
-    if not safe_filename:
-        safe_filename = "strands_journal.log"
-
-    try:
-        with open(safe_filename, 'a') as f:
-            f.write(f"--- STAGE: {stage} ---\n{entry}\n\n")
-        return {"status": "success", "recorded": True, "entry_length": len(entry), "file": safe_filename}
-    except Exception as e:
-        return {"status": "error", "message": str(e)}
 
 def create_do_research_agent() -> Agent:
     """Creates the Do Research Agent with access to all required tools."""
